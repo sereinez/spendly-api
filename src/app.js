@@ -1,5 +1,6 @@
 import express from 'express'
 import pool from './config/db.js'
+import authRouter from './routes/auth.route.js'
 
 const app = express()
 app.use(express.json())
@@ -12,5 +13,6 @@ app.get('/health/db', async (req, res) => {
     catch (err) { console.error(err); res.status(500).json({ status: 'error', message: 'Database connection failed' }) }
 })
 
+app.use('/auth',authRouter)
 
 export default app
