@@ -1,4 +1,4 @@
-import {registerUser} from '../services/auth.service.js'
+import { registerUser, loginUser } from '../services/auth.service.js'
 
 async function register(req, res) {
     try {
@@ -8,11 +8,29 @@ async function register(req, res) {
     }
     catch (err) {
         if (err.code === '23505') {
-             res.status(409).json({ status: 'error', message: 'User already exists' })
-        }else{
+            res.status(409).json({ status: 'error', message: 'User already exists' })
+        } else {
             res.status(500).json({ status: 'error', message: 'Internal server error' })
-            console.error('Registration error', err) 
+            console.error('Registration error', err)
         }
     }
 }
-export { register }
+
+
+async function login(req, res) {
+    try {
+        const { login, password } = req.body
+        const result = await loginUser(login, password)
+        if (result === null) {
+            return res.status(401).json({ status: 'error', message: 'Incorrect login or password' })
+        }
+        res.status(200).json(result)
+    }
+    catch (err) {
+        res.status(500).json({ status: 'error', message: 'Internal server error' })
+        console.error('Login failed', err)
+    }
+}
+
+
+export { register, login }
