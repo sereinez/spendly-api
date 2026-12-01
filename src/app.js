@@ -2,6 +2,7 @@ import express from 'express'
 import pool from './config/db.js'
 import authRouter from './routes/auth.route.js'
 import categoryRouter from './routes/category.route.js'
+import expensesRouter from './routes/expenses.route.js'
 
 const app = express()
 app.use(express.json())
@@ -16,5 +17,6 @@ app.get('/health/db', async (req, res) => {
 
 app.use('/auth', authRouter)
 app.use('/categories', categoryRouter)
+app.use('/expenses', expensesRouter)
 
 export default app
