@@ -1,4 +1,4 @@
-import { createExpense } from '../services/expenses.services.js'
+import { createExpense, getExpenses } from '../services/expenses.services.js'
 
 
 async function create(req, res) {
@@ -18,5 +18,16 @@ async function create(req, res) {
     }
 }
 
+async function getAll(req, res) {
+    try {
+        const userId = req.user.id
+        const all = await getExpenses(userId)
+        res.status(200).json({ status: 'success', data: all })
+    }
+    catch (err) {
+        res.status(500).json({ status: 'error', message: 'Error' })
+        console.error('Expenses list unavialable', err)
+    }
+}
 
-export { create }
+export { create, getAll }

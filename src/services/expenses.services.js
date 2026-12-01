@@ -13,4 +13,10 @@ async function createExpense(userId, amount, categoryId, dateSpent, description)
     return rows[0]
 }
 
-export { createExpense }
+async function getExpenses(userId) {
+    const { rows } = await pool.query('SELECT id,category_id,amount,date_spent::text AS date_spent,description,created_at FROM expenses WHERE (user_id = $1) ORDER BY expenses.date_spent DESC , id DESC  ', [userId])
+    return rows
+}
+
+
+export { createExpense, getExpenses }
