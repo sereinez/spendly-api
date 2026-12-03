@@ -20,8 +20,9 @@ async function create(req, res) {
 
 async function getAll(req, res) {
     try {
+        const query = req.validatedQuery
         const userId = req.user.id
-        const all = await getExpenses(userId)
+        const all = await getExpenses(userId, query)
         res.status(200).json({ status: 'success', data: all })
     }
     catch (err) {

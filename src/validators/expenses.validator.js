@@ -7,5 +7,14 @@ const expensesSchema = z.object({
     category_id: z.number().int().positive('Category ID must be a positive integer').optional().nullable()
 })
 
+const expensesQuerySchema = z.object({
+    from: z.iso.date('Invalid date format').optional(),
+    to: z.iso.date('Invalid date format').optional(),
+    category_id: z.coerce.number().int().positive('Category ID must be a positive integer').optional(),
+    page: z.coerce.number().int().positive('Page must be a positive integer').default(1),
+    limit: z.coerce.number().int().positive('Enter page number').max(100, 'Maximum 100').default(20)
+}).refine((data) => data.from === undefined || data.to === undefined || data.from <= data.to,
+    { message: 'from must not exceed to', path: ['to']})
 
-export { expensesSchema }
+export { expensesSchema, expensesQuerySchema }
+
