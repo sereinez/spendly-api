@@ -4,7 +4,6 @@ import pool from '../config/db.js'
 async function createExpense(userId, amount, categoryId, dateSpent, description) {
     if (categoryId != null) {
         const { rows } = await pool.query('SELECT id FROM categories WHERE (user_id = $1 AND id=$2 ) ', [userId, categoryId])
-
         if (rows.length == 0) {
             return null
         }
@@ -40,5 +39,48 @@ async function getExpenses(userId, filters) {
     return { total: total, page: page, limit: limit, list: rows }
 }
 
+async function updateExpenses(userId, expensesId, newExpense) {
 
-export { createExpense, getExpenses }
+    const values = []
+    const sets = []
+
+    if (newExpense.category_id !== null && newExpense.category_id !== undefined) {
+        const { rows } = await pool.query('SELECT id FROM categories WHERE id=$1 AND user_id=$2 ', [newExpense.category_id, userId])
+        if (rows.length === 0) {
+            return 'category_not_found'
+        }
+    }
+    const { amount, date_spent, description, category_id } = newExpense
+    if (amount !== undefined) {
+        values.push(amount)
+        sets.push(`amount = $${values.length}`)
+    }
+    if (date_spent !== undefined) {
+        values.push(date_spent)
+        sets.push(`date_spent = $${values.length}`)
+    }
+    if (description !== undefined) {
+        values.push(description)
+        sets.push(`description = $${values.length}`)
+    }
+    if (category_id !== undefined) {
+        values.push(category_id)
+        sets.push(`category_id = $${values.length}`)
+    }
+    values.push(expensesId)
+    const expensesIdIndex = values.length
+    values.push(userId)
+    const userIdIndex = values.length
+    const { rows } = await pool.query('UPDATE expenses SET ' + sets.join(', ') + ' WHERE id =$' + expensesIdIndex + ' AND user_id=$' + userIdIndex + ' RETURNING id, amount,date_spent::text AS date_spent,category_id, description, created_at ', values)
+    return rows[0] ?? null
+
+}
+
+async function deleteExpenses(userId, expensesId) {
+    const result = await pool.query('DELETE FROM expenses WHERE id =$1 AND user_id=$2  ', [expensesId, userId])
+    return result.rowCount > 0
+}
+
+export { createExpense, getExpenses, deleteExpenses, updateExpenses }
+
+// here
